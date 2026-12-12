@@ -70,6 +70,26 @@ jobs:
           echo "Added microphone, camera and Android 13+ notification permissions"
           grep -E 'uses-permission|uses-feature' "$MANIFEST"
 
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, subprocess, sys
+          html = pathlib.Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, re.I)
+          count = 0
+          for attrs, code in scripts:
+              if re.search(r'\\bsrc\\s*=', attrs, re.I) or not code.strip():
+                  continue
+              count += 1
+              path = pathlib.Path(f'/tmp/people-inline-{count}.js')
+              path.write_text(code, encoding='utf-8')
+              result = subprocess.run(['node', '--check', str(path)], text=True, capture_output=True)
+              if result.returncode:
+                  print(f'Inline script #{count} syntax error:\\n{result.stderr}')
+                  sys.exit(result.returncode)
+          print(f'JavaScript syntax OK: checked {count} inline scripts')
+          PY
+
       - name: Build APK
         run: |
           cd android
