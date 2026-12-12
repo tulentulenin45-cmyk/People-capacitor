@@ -25,16 +25,41 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
-      - name: Extract project
+      - name: Prepare Capacitor project
         run: |
-          unzip People-Capacitor-Starter.zip -d source
-
-      - name: Install and build
-        run: |
-          cd source/People-Capacitor
+          mkdir -p web
+          cp index.html web/index.html
+          cat > package.json <<'EOF'
+          {
+            "name": "people-messenger",
+            "version": "1.0.0",
+            "private": true,
+            "description": "People messenger Android app",
+            "scripts": {
+              "build": "echo Web app ready"
+            },
+            "dependencies": {
+              "@capacitor/android": "^7.4.3",
+              "@capacitor/core": "^7.4.3"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^7.4.3"
+            }
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.people.messenger",
+            "appName": "People",
+            "webDir": "web"
+          }
+          EOF
           npm install
           npx cap add android
           npx cap sync android
+
+      - name: Build APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -42,4 +67,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: People-debug-apk
-          path: source/People-Capacitor/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
