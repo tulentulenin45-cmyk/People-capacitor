@@ -45,34 +45,32 @@ jobs:
             "version": "1.0.0",
             "private": true,
             "description": "People messenger Android app",
-            "scripts": {
-              "build": "echo Web app ready"
-            },
+            "scripts": {"build": "echo Web app ready"},
             "dependencies": {
               "@capacitor/android": "^7.4.3",
               "@capacitor/core": "^7.4.3"
             },
-            "devDependencies": {
-              "@capacitor/cli": "^7.4.3"
-            }
+            "devDependencies": {"@capacitor/cli": "^7.4.3"}
           }
           EOF
           cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.people.messenger",
-            "appName": "People",
-            "webDir": "web"
-          }
+          {"appId":"com.people.messenger","appName":"People","webDir":"web"}
           EOF
           npm install
           npx cap add android
           npx cap sync android
 
+      - name: Add Android runtime permissions
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />' "$MANIFEST"
+          echo "Added microphone, camera and Android 13+ notification permissions"
+          grep -E 'uses-permission|uses-feature' "$MANIFEST"
+
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          # Maven Central may temporarily return HTTP 429; retry dependency resolution/build.
           for attempt in 1 2 3 4; do
             if ./gradlew assembleDebug --no-daemon; then
               exit 0
