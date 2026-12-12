@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p web
           cp index.html web/index.html
+          npx esbuild native-notifications-entry.js --bundle --format=iife --outfile=web/native-notifications.js
           cat > package.json <<'EOF'
           {
             "name": "people-messenger",
@@ -48,9 +49,11 @@ jobs:
             "scripts": {"build": "echo Web app ready"},
             "dependencies": {
               "@capacitor/android": "^7.4.3",
-              "@capacitor/core": "^7.4.3"
+              "@capacitor/core": "^7.4.3",
+              "@capacitor/local-notifications": "^7.0.2"
             },
-            "devDependencies": {"@capacitor/cli": "^7.4.3"}
+            "devDependencies": {"@capacitor/cli": "^7.4.3",
+              "esbuild": "^0.25.0"}
           }
           EOF
           cat > capacitor.config.json <<'EOF'
@@ -63,7 +66,7 @@ jobs:
       - name: Add Android runtime permissions
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />' "$MANIFEST"
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />' "$MANIFEST"
           echo "Added microphone, camera and Android 13+ notification permissions"
           grep -E 'uses-permission|uses-feature' "$MANIFEST"
 
