@@ -72,7 +72,17 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          # Maven Central may temporarily return HTTP 429; retry dependency resolution/build.
+          for attempt in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "Build attempt $attempt failed; waiting before retry..."
+              sleep $((attempt * 20))
+            fi
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
