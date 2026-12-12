@@ -39,7 +39,6 @@ jobs:
         run: |
           mkdir -p web
           cp index.html web/index.html
-          npx esbuild native-notifications-entry.js --bundle --format=iife --outfile=web/native-notifications.js
           cat > package.json <<'EOF'
           {
             "name": "people-messenger",
@@ -60,6 +59,7 @@ jobs:
           {"appId":"com.people.messenger","appName":"People","webDir":"web"}
           EOF
           npm install
+          npx esbuild native-notifications-entry.js --bundle --format=iife --outfile=web/native-notifications.js
           npx cap add android
           npx cap sync android
 
